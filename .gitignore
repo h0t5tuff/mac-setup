@@ -1,3 +1,5 @@
 # Claude Code local settings (machine-specific permissions & state)
 .claude/
 .DS_Store
+torrent.py
+wallpaper.py
