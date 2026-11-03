@@ -11,7 +11,7 @@ stack are pinned to exact versions; Homebrew installs whatever is current.
 
 ## What's where
 
-`~/Documents` syncs through iCloud, so this repo, the projects and `claude-shared` appear on both Macs
+`~/Documents` syncs through iCloud, so this repo, the projects and `AI` appear on both Macs
 by themselves. Everything else in the table is installed separately on each Mac (see the setup steps).
 
 | what | lives in | defined by |
@@ -26,7 +26,7 @@ by themselves. Everything else in the table is installed separately on each Mac 
 | remage | `~/Library/Caches/rattler` | `pixi/remage/` (exact lock) |
 | Geant4 + ROOT for your own apps | `~/Library/Caches/rattler` | `pixi/geant4/` (exact lock) |
 | `remage`, `remage-cpp`, `g4`, `g4build` | `~/.local/bin` → `bin/` here | `bin/` |
-| Claude Code instructions + memory | `~/Documents/claude-shared` (iCloud) | step 9 |
+| Claude Code instructions + memory | `~/Documents/AI` (iCloud) | step 9 |
 
 Edits to the symlinked files are live immediately, on both Macs.
 
@@ -162,8 +162,8 @@ source. MacTeX provides `pdflatex`, `latexmk` and the rest in `/Library/TeX/texb
 
 ### Claude Code
 
-Claude's global instructions (`~/Documents/claude-shared/CLAUDE.md`) and its memory
-(`~/Documents/claude-shared/memory/`, one pool for all projects) live in iCloud, so both Macs see the
+Claude's global instructions (`~/Documents/AI/CLAUDE.md`) and its memory
+(`~/Documents/AI/memory/`, one pool for all projects) live in iCloud, so both Macs see the
 same ones. Each Mac's `~/.claude` stays local (chat history, sessions) and only points at the shared
 folder (step 9).
 
@@ -332,14 +332,14 @@ Install the Claude desktop app from claude.ai/download, then point it at the sha
 
 ```sh
 mkdir -p ~/.claude
-printf '{\n  "autoMemoryDirectory": "~/Documents/claude-shared/memory"\n}\n' > ~/.claude/settings.json
-echo '@~/Documents/claude-shared/CLAUDE.md' > ~/.claude/CLAUDE.md
+printf '{\n  "autoMemoryDirectory": "~/Documents/AI/memory"\n}\n' > ~/.claude/settings.json
+echo '@~/Documents/AI/CLAUDE.md' > ~/.claude/CLAUDE.md
 ```
 
 If `~/.claude/settings.json` already exists, add the `autoMemoryDirectory` line to it instead. In Finder,
-right-click `~/Documents/claude-shared` → **Keep Downloaded**.
+right-click `~/Documents/AI` → **Keep Downloaded**.
 
-✔ In a new Claude Code session, "where is your memory directory?" names `~/Documents/claude-shared/memory`.
+✔ In a new Claude Code session, "where is your memory directory?" names `~/Documents/AI/memory`.
 
 ### 10. Check
 
