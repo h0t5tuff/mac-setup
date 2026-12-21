@@ -140,6 +140,7 @@ cd ~/Downloads/geant4-v11.4.3/examples/basic/B1 && g4build && g4 ./build-pixi/ex
 | `ssh daqbacon` | DAQ machine as `bacon` | `~/.ssh/id_ed25519_daqbacon` |
 | `ssh nersc` | Perlmutter as `tens0r` | `~/.ssh/nersc` + `nersc-cert.pub` (24-hour certificate) |
 | `ssh cern` | lxplus as `melmikaw` (asks for 2FA from outside CERN) | `~/.ssh/id_ed25519_cern` |
+| `ssh pi02w` | Raspberry Pi Zero 2 W `pi02w.local` as `tensor` (same Wi-Fi only) | `~/.ssh/id_ed25519_pi02w` |
 
 Connections are reused for 12 hours, so after the first login (and 2FA) further `ssh`/`scp` to the same
 host are instant.

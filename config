@@ -52,3 +52,10 @@ Host cern
 HostName lxplus.cern.ch
 User melmikaw
 IdentityFile ~/.ssh/id_ed25519_cern
+
+# Raspberry Pi Zero 2 W
+
+Host pi02w
+HostName pi02w.local
+User tensor
+IdentityFile ~/.ssh/id_ed25519_pi02w
