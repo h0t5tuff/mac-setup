@@ -58,14 +58,16 @@ brew "handbrake"     # HandBrakeCLI — burns subtitles in (car videos)
 brew "jpeg-xl"
 brew "mariadb-connector-c"
 brew "cmatrix"
+brew "qrencode"      # QR codes from the command line
 brew "xeyes"
 
 # ── casks ──────────────────────────────────────────────────────
 cask "xquartz"       # X11 server (xeyes, X11 forwarding)
+brew "icu4c@78"      # mactex-no-gui needs it; listed so brew autoremove keeps it
 cask "mactex-no-gui" # TeX Live; path_helper puts /Library/TeX/texbin on PATH
-cask "visual-studio-code"
 
 # ── VS Code extensions ─────────────────────────────────────────
+# VS Code itself: download from code.visualstudio.com, not Homebrew (README step 3)
 vscode "adpyke.codesnap"
 vscode "albertopdrf.root-file-viewer"
 vscode "alefragnani.project-manager"
@@ -79,6 +81,12 @@ vscode "esbenp.prettier-vscode"
 vscode "formulahendry.code-runner"
 vscode "h5web.vscode-h5web"
 vscode "james-yu.latex-workshop"
+vscode "jason2866.esp-decoder"
+vscode "marus25.cortex-debug"
+vscode "mcu-debug.debug-tracker-vscode"
+vscode "mcu-debug.memory-view"
+vscode "mcu-debug.peripheral-viewer"
+vscode "mcu-debug.rtos-views"
 vscode "mechatroner.rainbow-csv"
 vscode "mhutchie.git-graph"
 vscode "ms-python.debugpy"
@@ -104,6 +112,7 @@ vscode "ms-vsliveshare.vsliveshare"
 vscode "phisch.phocus-vscode"
 vscode "pkief.material-icon-theme"
 vscode "pkief.material-product-icons"
+vscode "platformio.platformio-ide"
 vscode "tejasvi.rainbow-brackets-2"
 vscode "tomoki1207.pdf"
 vscode "wholroyd.jinja"
