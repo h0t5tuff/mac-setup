@@ -11,8 +11,8 @@ stack are pinned to exact versions; Homebrew installs whatever is current.
 
 ## What's where
 
-`~/Documents` syncs through iCloud, so this repo, the projects and `AI` appear on both Macs
-by themselves. Everything else in the table is installed separately on each Mac (see the setup steps).
+`~/Documents` and iCloud Drive sync, so this repo, `AI` and the projects (iCloud Drive `0νββ`,
+`$LEGENDHOME` in the shell) appear on both Macs by themselves. Everything else in the table is installed separately on each Mac (see the setup steps).
 
 | what | lives in | defined by |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ remage-cpp --version-rich                           # build details of the engin
 **Your own Geant4 apps** (Geant4 11.4.3 with the Qt viewer, ROOT 6.40.04, cmake, compilers):
 
 ```sh
-cd ~/Documents/BACONCalibrationSimulation
+cd "$BACONHOME/BACONCalibrationSimulation"
 g4build                                  # configure + build . into build-pixi/
 g4build . build-pixi -DSOME_OPTION=ON    # extra cmake options need both folders given first
 g4 ./build-pixi/<app>                    # run it (opens the Qt viewer if the app uses one)
@@ -105,8 +105,8 @@ g4 root -l out.root                      # any command inside the env: root, pyt
 For an interactive shell inside the env: `pixi shell --manifest-path ~/Documents/mac-setup/pixi/geant4/pixi.toml`
 (`exit` to leave).
 
-LEGEND metadata: `$LEGEND_METADATA` → `~/Documents/legend-exp/Legend-metadata` (pylegendmeta) and
-`$LEGEND1000_METADATA` → `~/Documents/legend-exp/legend1000-metadata` (LEGEND1000-Simulation's `sim/hit.py`).
+LEGEND metadata: `$LEGEND_METADATA` → `$LEGENDHOME/legend-exp/Legend-metadata` (pylegendmeta) and
+`$LEGEND1000_METADATA` → `$LEGENDHOME/legend-exp/legend1000-metadata` (LEGEND1000-Simulation's `sim/hit.py`).
 
 **Geant4 examples** aren't included in the conda package. Fetch the ones matching 11.4.3 when needed:
 
@@ -136,8 +136,7 @@ cd ~/Downloads/geant4-v11.4.3/examples/basic/B1 && g4build && g4 ./build-pixi/ex
 | host | connects to | key |
 | --- | --- | --- |
 | `ssh github.com` | GitHub (account h0t5tuff) | `~/.ssh/id_ed25519_github` |
-| `ssh daqTensor` | DAQ machine 64.106.63.220 as `Tensor` | `~/.ssh/id_ed25519_daqTensor` |
-| `ssh daqbacon` | DAQ machine as `bacon` | `~/.ssh/id_ed25519_daqbacon` |
+| `ssh daq` | DAQ machine 64.106.63.220 as `Tensor` | `~/.ssh/id_ed25519_daq` |
 | `ssh nersc` | Perlmutter as `tens0r` | `~/.ssh/nersc` + `nersc-cert.pub` (24-hour certificate) |
 | `ssh cern` | lxplus as `melmikaw` (asks for 2FA from outside CERN) | `~/.ssh/id_ed25519_cern` |
 | `ssh pi02w` | Raspberry Pi Zero 2 W `pi02w.local` as `tensor` (same Wi-Fi only) | `~/.ssh/id_ed25519_pi02w` |
@@ -150,7 +149,7 @@ host are instant.
 
 | command | copies |
 | --- | --- |
-| `scpbm file` | `file` → `daqTensor:/home/bacon/BaconMonitor/` |
+| `scpbm file` | `file` → `daq:/home/bacon/BaconMonitor/` |
 | `scpdaq /path/on/daq/file.root` | that file from the DAQ to the current folder (makes it readable first, asks for sudo there) |
 | `scpdaqposts` | all `post-*.root` from the DAQ's `bacon2Data/compiled` to the current folder |
 | `scpdqcpdfs <period> <run>` | LEGEND data-monitor PDFs from NERSC → iCloud `0νββ/legend shifts/<period>_<run>` |
@@ -299,33 +298,34 @@ CERN key must be registered in the CERN account portal.
 
 ### 8. Projects
 
-With iCloud sync, the projects are already in `~/Documents`. Without it, clone them. `legend-metadata`
+With iCloud sync, the projects are already in iCloud Drive `0νββ` (`$LEGENDHOME`). Without it, clone them. `legend-metadata`
 is private and needs the GitHub key from step 7.
 
 ```sh
-cd ~/Documents
-git clone https://github.com/h0t5tuff/LEGEND1000-Simulation.git
-git clone -b runTwo https://github.com/liebercanis/bacon2Data.git
+mkdir -p "$BACONHOME" "$LEGENDHOME/legend-exp"
+cd "$LEGENDHOME" && git clone https://github.com/h0t5tuff/LEGEND1000-Simulation.git
+cd "$BACONHOME"
+git clone -b runTwo https://github.com/h0t5tuff/inspired-bacon2Data.git
 git clone https://github.com/aleder/BACONCalibrationSimulation.git
-mkdir -p legend-exp && cd legend-exp
+cd "$LEGENDHOME/legend-exp"
 git clone --recurse-submodules git@github.com:legend-exp/legend-metadata.git Legend-metadata
 git clone https://github.com/legend-exp/legend1000-metadata.git
 git clone https://github.com/legend-exp/legend-simflow.git
 git clone https://github.com/legend-exp/optmapper.git
 ```
 
-Build bacon2Data (against Homebrew ROOT) and BACONCalibrationSimulation (against pixi Geant4). Run
-`make clean` first: the bacon2Data repo contains old Intel build files that `make` would otherwise reuse.
+Build inspired-bacon2Data (against Homebrew ROOT) and BACONCalibrationSimulation (against pixi Geant4). Run
+`make clean` first: the repo contains old Intel build files that `make` would otherwise reuse.
 
 ```sh
-cd ~/Documents/bacon2Data
+cd "$BACONHOME/inspired-bacon2Data"
 ln -sfn /opt/homebrew/opt/root/etc/root/Makefile.arch bobj/Makefile.arch
 make -C bobj clean && make -C bobj
 make -C compiled clean && make -C compiled
-cd ~/Documents/BACONCalibrationSimulation && g4build
+cd "$BACONHOME/BACONCalibrationSimulation" && g4build
 ```
 
-✔ `file ~/Documents/bacon2Data/bobj/libBaconAna.so` says `arm64`.
+✔ `file "$BOBJ/libBaconAna.so"` says `arm64`.
 
 ### 9. Claude Code
 
@@ -365,7 +365,7 @@ section flags anything installed that the repo doesn't know about.
 
 After `werb`:
 
-- **ROOT upgraded:** rebuild bacon2Data (step 8); its binaries record ROOT's versioned path. Upgrade
+- **ROOT upgraded:** rebuild inspired-bacon2Data (step 8); its binaries record ROOT's versioned path. Upgrade
   both Macs together, because the rebuilt binaries are shared through iCloud.
 - **Homebrew moved to a new default Python** (as 3.14 → 3.15 in October 2026): PyROOT and `torrent`
   follow it automatically. Your `python3`, `~/venvs/v` and pipx stay on 3.14 until you move them
