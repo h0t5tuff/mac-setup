@@ -81,7 +81,7 @@ scpdqcpdfs() {
         return 1
     fi
     scp -r "nersc:/global/cfs/cdirs/m2676/users/calgaro/legend-data-monitor/monitoring/automatic_prod/dashboard/auto/latest/generated/plt/hit/phy/${period}/${run}/mtg/pdf" \
-        "$HOME/Library/Mobile Documents/com~apple~CloudDocs/0νββ/legend shifts/${period}_${run}"
+        "$HOME/Library/Mobile Documents/com~apple~CloudDocs/0νββ/LEGENDshifts/${period}_${run}"
 }
 scppng() {
     if [[ -z "$1" ]]; then
@@ -89,7 +89,7 @@ scppng() {
         return 1
     fi
     local name="$1"
-    local remote="/global/cfs/cdirs/legend/users/Tensor/shifter/$name"
+    local remote="/global/cfs/cdirs/legend/users/Tensor/$name"
     local dest="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Downloads/$name"
     mkdir -p "$dest" || return 1
     rsync -avm \

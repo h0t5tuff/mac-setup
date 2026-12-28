@@ -22,7 +22,7 @@ stack are pinned to exact versions; Homebrew installs whatever is current.
 | health check | `~/.local/bin/sanity` → `sanity` here | `sanity` |
 | Homebrew formulae, apps, VS Code extensions | `/opt/homebrew`, `/Applications` | `Brewfile` |
 | Python venv `v` (Jupyter, LEGEND, analysis) | `~/venvs/v` | `venvs/v.txt` (exact versions) |
-| `torrent` script | `~/Documents/T/` (iCloud) | `.zshrc` runs it |
+| `torrent` script | `torrent.py` here | `.zshrc` runs it |
 | remage | `~/Library/Caches/rattler` | `pixi/remage/` (exact lock) |
 | Geant4 + ROOT for your own apps | `~/Library/Caches/rattler` | `pixi/geant4/` (exact lock) |
 | `remage`, `remage-cpp`, `g4`, `g4build` | `~/.local/bin` → `bin/` here | `bin/` |
@@ -40,8 +40,8 @@ Edits to the symlinked files are live immediately, on both Macs.
 | --- | --- |
 | `sanity` | checks the whole setup; `--quick` skips the slow tests, `--net` also tests SSH logins |
 | `werb` | Homebrew maintenance: update, upgrade, autoremove, cleanup, doctor |
-| `jl` / `jn` | JupyterLab / Jupyter Notebook from `~/venvs/v` |
-| `venv` | activate `~/venvs/v` in this shell (`deactivate` to leave) |
+| `~/venvs/v/bin/jupyter lab` | JupyterLab from `~/venvs/v` (`jupyter notebook` for the classic view) |
+| `source ~/venvs/v/bin/activate` | activate `~/venvs/v` in this shell (`deactivate` to leave) |
 | `r file.root` | open a ROOT file in a TBrowser |
 | `torrent "magnet:…"` | download a torrent to `~/Downloads` (see [Torrents](#torrents)) |
 | `dds` / `dss` | long listing, oldest first; `dss` adds folder size and entry counts |
@@ -72,7 +72,7 @@ torrent --proxy socks5://host:1080 "magnet:?xt=..."   # route all traffic throug
 - **Privacy:** without `--proxy`, other peers see your IP address; that's how BitTorrent works. The
   defaults only cut extra exposure: random port, encrypted connections only, no router port mapping
   (UPnP/NAT-PMP), no LAN broadcast.
-- **Where it lives:** the script and its notes are in `~/Documents/T/`. It runs on Homebrew's own
+- **Where it lives:** `torrent.py` in this repo. It runs on Homebrew's own
   `python3`, because that's the Python Homebrew builds libtorrent for.
 
 ### Physics: remage and Geant4
@@ -152,8 +152,26 @@ host are instant.
 | `scpbm file` | `file` → `daq:/home/bacon/BaconMonitor/` |
 | `scpdaq /path/on/daq/file.root` | that file from the DAQ to the current folder (makes it readable first, asks for sudo there) |
 | `scpdaqposts` | all `post-*.root` from the DAQ's `bacon2Data/compiled` to the current folder |
-| `scpdqcpdfs <period> <run>` | LEGEND data-monitor PDFs from NERSC → iCloud `0νββ/legend shifts/<period>_<run>` |
-| `scppng <dir>` | all PNGs in NERSC `…/Tensor/shifter/<dir>` → iCloud `Downloads/<dir>` |
+| `scpdqcpdfs <period> <run>` | LEGEND data-monitor PDFs from NERSC → iCloud `0νββ/LEGENDshifts/<period>_<run>` |
+| `scppng <dir>` | all PNGs in NERSC `…/Tensor/<dir>` → iCloud `Downloads/<dir>` |
+
+### NERSC
+
+Perlmutter mirrors this setup, with the same commands in `~/.local/bin` there:
+
+| command on NERSC | runs |
+| --- | --- |
+| `remage`, `remage-cpp` | remage 1.1.0, from the pixi workspace `~/pixi/remage` |
+| `g4`, `g4build` | Geant4 11.4.3 + ROOT 6.40.04, from the pixi workspace `~/pixi/geant4` |
+| `root`, `python3` | ROOT 6.40.04 and Python 3.14, from the pixi workspace `/global/common/software/m2676/users/tens0r/pixi/root` (big jobs shouldn't load software from the home folder) |
+
+- **Changing a package:** edit `pixi.toml` in that workspace, then run `pixi install` there. The commands never change
+  the install themselves.
+- **Large batch jobs** use the Shifter container `legendexp/remage:v1.1.0` instead.
+- **No venv there:** `~/venvs/v` is only needed on the Macs.
+- **LEGEND repos:** the same eight as in [step 8](#8-projects) are in `/global/cfs/cdirs/legend/users/Tensor/legend-exp`,
+  and on the DAQ in `~/legend-exp`. Neither has a GitHub login, so `git pull` doesn't work there for the two private ones; they
+  were copied from the Mac.
 
 ### LaTeX
 
@@ -256,7 +274,9 @@ $PY -m venv ~/venvs/v
 ~/venvs/v/bin/playwright install chromium
 ```
 
-✔ `jl` opens JupyterLab with a **Python 3.14 (v)** kernel.
+Then rebuild pyg4ometry for Homebrew's OpenCASCADE 8 (see **pyg4ometry** in [Notes](#notes)).
+
+✔ `~/venvs/v/bin/jupyter lab` opens JupyterLab with a **Python 3.14 (v)** kernel.
 
 ### 6. Physics stack (pixi)
 
@@ -298,8 +318,8 @@ CERN key must be registered in the CERN account portal.
 
 ### 8. Projects
 
-With iCloud sync, the projects are already in iCloud Drive `0νββ` (`$LEGENDHOME`). Without it, clone them. `legend-metadata`
-is private and needs the GitHub key from step 7.
+With iCloud sync, the projects are already in iCloud Drive `0νββ` (`$LEGENDHOME`). Without it, clone them. `legend-metadata` and
+`LEGEND-1000-Requirements-and-Interfaces` are private and need the GitHub key from step 7.
 
 ```sh
 mkdir -p "$BACONHOME" "$LEGENDHOME/legend-exp"
@@ -309,9 +329,13 @@ git clone -b runTwo https://github.com/h0t5tuff/inspired-bacon2Data.git
 git clone https://github.com/aleder/BACONCalibrationSimulation.git
 cd "$LEGENDHOME/legend-exp"
 git clone --recurse-submodules git@github.com:legend-exp/legend-metadata.git Legend-metadata
+git clone git@github.com:legend-exp/LEGEND-1000-Requirements-and-Interfaces.git
 git clone https://github.com/legend-exp/legend1000-metadata.git
+git clone https://github.com/legend-exp/legend-pygeom-l1000.git
+git clone https://github.com/legend-exp/legend-pygeom-l200.git
 git clone https://github.com/legend-exp/legend-simflow.git
 git clone https://github.com/legend-exp/optmapper.git
+git clone -b fix/rt-top-lid https://github.com/h0t5tuff/inspired-legend-pygeom-l1000.git
 ```
 
 Build inspired-bacon2Data (against Homebrew ROOT) and BACONCalibrationSimulation (against pixi Geant4). Run
@@ -367,6 +391,7 @@ After `werb`:
 
 - **ROOT upgraded:** rebuild inspired-bacon2Data (step 8); its binaries record ROOT's versioned path. Upgrade
   both Macs together, because the rebuilt binaries are shared through iCloud.
+- **OpenCASCADE upgraded:** rebuild pyg4ometry (see [Notes](#notes)).
 - **Homebrew moved to a new default Python** (as 3.14 → 3.15 in October 2026): PyROOT and `torrent`
   follow it automatically. Your `python3`, `~/venvs/v` and pipx stay on 3.14 until you move them
   yourself, which needs every package in `v.txt` to have wheels for the new version.
@@ -384,14 +409,26 @@ blank. The pixi environments carry their own Python and stay invisible outside `
 That needs no venv and survives Homebrew's Python upgrades. The previous `~/venvs/torrent` linked in the
 bindings for one Python version and broke when Homebrew moved to 3.15.
 
-**pyg4ometry** (CAD import in `~/venvs/v`) links Homebrew's OpenCASCADE 7.9 at runtime. If an upgrade
-moves OpenCASCADE to a new version, CAD import breaks until pyg4ometry catches up; check with
-`~/venvs/v/bin/python -c "import pyg4ometry.pyoce"`.
+**pyg4ometry** (in `~/venvs/v`) links Homebrew's OpenCASCADE. The ready-made 1.4.6 package expects version 7.9, but
+Homebrew now ships 8.0, so `import pyg4ometry` and every pygeom package fail with `Library not loaded`. Rebuild it
+after step 5 on a new Mac, after reinstalling from `v.txt`, and whenever Homebrew changes OpenCASCADE's version (a few minutes):
+
+```sh
+D=$(mktemp -d)
+curl -sL https://github.com/CGAL/cgal/releases/download/v6.2.1/CGAL-6.2.1-library.tar.xz | tar -xJ -C "$D"
+CXXFLAGS=-std=c++17 CMAKE_PREFIX_PATH="$D/CGAL-6.2.1:/opt/homebrew/opt/opencascade:/opt/homebrew" ~/venvs/v/bin/pip wheel --no-deps --no-binary pyg4ometry -w "$D" pyg4ometry==1.4.6
+~/venvs/v/bin/pip install --force-reinstall --no-deps --no-index --find-links "$D" pyg4ometry==1.4.6
+```
+
+✔ `~/venvs/v/bin/python -c "import pyg4ometry.pyoce"` prints nothing.
 
 **pixi.** The environments live in `~/Library/Caches/rattler`, outside iCloud (`detached-environments`
 in each `.pixi/config.toml`). The details the setup depends on:
 
 - remage 1.1 pins Geant4 11.3.2; your own apps get 11.4.3 from the separate `pixi/geant4` workspace.
+- `pixi/remage/pixi.lock` holds Geant4 11.3.2 at build 7. Newer builds switched to Qt6, and with build 10 remage 1.1.0
+  didn't start on NERSC (missing `libG4visQt3D`). Before updating that lock, add
+  `geant4 = { version = "==11.3.2", build-number = "7" }` to its `pixi.toml`.
 - `pixi/geant4` pins the Qt build of Geant4 (`qt_*`). It needs macOS 14, declared on the platform entries.
 - `expat` is listed in `pixi/geant4` because Geant4's CMake config needs its headers; without it CMake
   picks up the macOS SDK's older expat and fails.
