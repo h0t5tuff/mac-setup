@@ -52,3 +52,12 @@ Host pi02w
 HostName pi02w.local
 User tensor
 IdentityFile ~/.ssh/id_ed25519_pi02w
+IdentitiesOnly yes
+
+# reMarkable Paper Pro Move
+
+Host rmrkbl
+HostName 10.0.0.30
+User root
+IdentityFile ~/.ssh/id_ed25519_rmrkbl
+IdentitiesOnly yes
